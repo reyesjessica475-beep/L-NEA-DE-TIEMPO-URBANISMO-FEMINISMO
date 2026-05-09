@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea del Tiempo – Urbanismo Feminista en América Latina</title>
+<style>
+  :root {
+    --guinda:        #6D1F34;
+    --guinda-mid:    #9B3A55;
+    --guinda-light:  #F5E8EC;
+    --guinda-pale:   #FCF6F8;
+    --azul:          #1A3F6F;
+    --azul-light:    #E3EBF5;
+    --morado:        #4A2D6A;
+    --morado-light:  #EDE5F5;
+    --verde:         #1E5C3A;
+    --verde-light:   #DFF0E8;
+    --brasil:        #0D5C30;
+    --brasil-light:  #D0EBD9;
+    --gris:          #2A2A2A;
+    --gris-med:      #666;
+    --gris-claro:    #DDD;
+    --warn-bg:       #FEF7E6;
+    --warn-bor:      #C8941A;
+    --warn-txt:      #7A5700;
+    --bg:            #F9F3F5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--gris);
+    min-width: 1200px;
+  }
+
+  /* ── CABECERA ── */
+  .header {
+    background: var(--guinda);
+    padding: 26px 48px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .header-left { flex: 1; }
+  .header-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    font-family: Helvetica, Arial, sans-serif;
+    font-style: italic;
+  }
+  .header-meta {
+    text-align: right;
+    color: rgba(255,255,255,0.85);
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .header-meta strong { color: white; font-size: 13px; }
+
+  /* ── LEYENDA ── */
+  .leyenda {
+    background: white;
+    padding: 9px 48px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border-bottom: 1px solid var(--gris-claro);
+    flex-wrap: wrap;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  .leyenda-label {
+    font-size: 9.5px;
+    font-weight: bold;
+    color: var(--gris-med);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--gris);
+  }
+  .dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  /* ── AVISO ── */
+  .aviso {
+    margin: 14px 48px 0;
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-bor);
+    padding: 9px 14px;
+    font-size: 11px;
+    color: var(--warn-txt);
+    font-family: Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .aviso strong { font-weight: bold; }
+
+  /* ── GRILLA ── */
+  .timeline-wrapper {
+    padding: 24px 48px 48px;
+    overflow-x: auto;
+  }
+
+  .years-grid {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+  }
+
+  .year-col {
+    flex: 1;
+    min-width: 120px;
+    max-width: 180px;
+    border-left: 1px solid #D8C8CC;
+    padding: 0 5px 0 7px;
+  }
+  .year-col:last-child { border-right: 1px solid #D8C8CC; }
+  .year-col:nth-child(even) { background: rgba(109,31,52,0.03); }
+
+  .year-tag {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11.5px;
+    font-weight: bold;
+    color: white;
+    background: var(--guinda);
+    padding: 3px 8px;
+    display: inline-block;
+    margin-bottom: 10px;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ── TARJETAS ── */
+  .card {
+    border-radius: 5px;
+    padding: 9px 10px 8px;
+    border-left: 3px solid;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    font-family: Helvetica, Arial, sans-serif;
+  }
+
+  .card.fundacion   { border-color: var(--guinda);  background: var(--guinda-light); }
+  .card.metodologia { border-color: var(--azul);    background: var(--azul-light); }
+  .card.teoria      { border-color: var(--morado);  background: var(--morado-light); }
+  .card.politica    { border-color: var(--verde);   background: var(--verde-light); }
+  .card.brasil      { border-color: var(--brasil);  background: var(--brasil-light); }
+  .card.adyacente   { border-color: #999;           background: #F5F5F5; }
+
+  .card-cat {
+    font-size: 8px;
+    font-weight: bold;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .card.fundacion   .card-cat { color: var(--guinda); }
+  .card.metodologia .card-cat { color: var(--azul); }
+  .card.teoria      .card-cat { color: var(--morado); }
+  .card.politica    .card-cat { color: var(--verde); }
+  .card.brasil      .card-cat { color: var(--brasil); }
+  .card.adyacente   .card-cat { color: #666; }
+
+  .card-autora {
+    font-size: 11.5px;
+    font-weight: bold;
+    color: var(--gris);
+    line-height: 1.25;
+    margin-bottom: 3px;
+    font-family: Georgia, serif;
+  }
+  .card-titulo {
+    font-size: 9.5px;
+    font-style: italic;
+    color: #555;
+    line-height: 1.35;
+    margin-bottom: 5px;
+  }
+  .card-desc {
+    font-size: 9.5px;
+    color: var(--gris);
+    line-height: 1.4;
+    border-top: 1px solid rgba(0,0,0,0.09);
+    padding-top: 5px;
+    margin-bottom: 5px;
+  }
+  .card-pais {
+    font-size: 8.5px;
+    font-family: 'Courier New', monospace;
+    color: var(--gris-med);
+  }
+
+  /* ── PIE ── */
+  .footer {
+    background: var(--guinda);
+    padding: 12px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  .footer p { color: rgba(255,255,255,0.75); font-size: 10px; }
+  .footer strong { color: white; }
+
+  @media print {
+    @page { size: A2 landscape; margin: 8mm; }
+    body { min-width: unset; }
+    .timeline-wrapper { padding: 16px 24px 24px; }
+    .header, .leyenda, .aviso { padding-left: 24px; padding-right: 24px; }
+    .card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-title">Línea del Tiempo: Urbanismo Feminista en América Latina</div>
+    <div class="header-sub">2004 – 2024 &nbsp;·&nbsp; Estado del Arte Crítico &nbsp;·&nbsp; 26 obras sistematizadas en dos corpus</div>
+  </div>
+  <div class="header-meta">
+    <strong>Dra. Jessica Reyes Sánchez</strong><br>
+    Universidad Nacional Rosario Castellanos<br>
+    Teorías de Género · Lic. en Urbanismo y Desarrollo Metropolitano
+  </div>
+</div>
+
+<div class="leyenda">
+  <span class="leyenda-label">Categorías:</span>
+  <span class="leyenda-item"><span class="dot" style="background:var(--guinda)"></span> Obra fundacional</span>
+  <span class="leyenda-item"><span class="dot" style="background:var(--azul)"></span> Aporte metodológico</span>
+  <span class="leyenda-item"><span class="dot" style="background:var(--morado)"></span> Marco teórico</span>
+  <span class="leyenda-item"><span class="dot" style="background:var(--verde)"></span> Política / Activismo</span>
+  <span class="leyenda-item"><span class="dot" style="background:var(--brasil)"></span> Brasil (en portugués)</span>
+  <span class="leyenda-item"><span class="dot" style="background:#999"></span> Corpus adyacente</span>
+</div>
+
+<div class="aviso">
+  <strong>⚠ Sesgo geográfico no resuelto:</strong> Argentina, México y Chile concentran el 80% del corpus. Brasil (en portugués), la región andina y Centroamérica siguen estructuralmente subrepresentados en el campo.
+</div>
+
+<div class="timeline-wrapper">
+<div class="years-grid">
+
+  <!-- 2004 -->
+  <div class="year-col">
+    <div class="year-tag">2004</div>
+    <div class="cards-stack">
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Massolo, A.</div>
+        <div class="card-titulo">Una mirada de género a la ciudad de México</div>
+        <div class="card-desc">Diagnóstico pionero sobre gestión urbana y género en CDMX. Límite: contexto político acotado a administración 2000-2004.</div>
+        <div class="card-pais">México · RNIU/UAM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2006 -->
+  <div class="year-col">
+    <div class="year-tag">2006</div>
+    <div class="cards-stack">
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Rainero et al. (CISCSA)</div>
+        <div class="card-titulo">Herramientas para ciudades seguras desde la perspectiva de género</div>
+        <div class="card-desc">Manual regional adoptado por organismos multilaterales. Reimp. 2012. Límite: énfasis securitario.</div>
+        <div class="card-pais">Argentina · CIDEM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2008 -->
+  <div class="year-col">
+    <div class="year-tag">2008</div>
+    <div class="cards-stack">
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Irazábal, C. (ed.)</div>
+        <div class="card-titulo">Ordinary Places / Extraordinary Events</div>
+        <div class="card-desc">Ciudadanía y espacio público en AL. Límite: publicado en inglés por editorial anglosajona.</div>
+        <div class="card-pais">Colombia/EE.UU. · Routledge</div>
+      </div>
+      <div class="card adyacente">
+        <div class="card-cat">Corpus adyacente</div>
+        <div class="card-autora">Ziccardi, A. (coord.)</div>
+        <div class="card-titulo">Urbanización de la pobreza y exclusión social</div>
+        <div class="card-desc">Feminización de la pobreza urbana como problema estructural. El género opera como variable, no como eje central.</div>
+        <div class="card-pais">México/Colombia · CLACSO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2009 -->
+  <div class="year-col">
+    <div class="year-tag">2009</div>
+    <div class="cards-stack">
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Falú, Ana (ed.)</div>
+        <div class="card-titulo">Mujeres en la ciudad: de violencias y derechos</div>
+        <div class="card-desc">Referente fundacional del campo. Límite: énfasis en victimización, menor atención a la agencia de las mujeres.</div>
+        <div class="card-pais">Argentina/Chile · UNIFEM/Sur</div>
+      </div>
+      <div class="card brasil">
+        <div class="card-cat">Brasil · Portugués</div>
+        <div class="card-autora">Silva, J.M. (org.)</div>
+        <div class="card-titulo">Geografias Subversivas: espaço, gênero e sexualidades</div>
+        <div class="card-desc">Fundacional de la geografía feminista brasileña. Subrepresentada por barrera lingüística en redes hispanohablantes.</div>
+        <div class="card-pais">Brasil · Todapalavra/UEPG</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2010 -->
+  <div class="year-col">
+    <div class="year-tag">2010</div>
+    <div class="cards-stack">
+      <div class="card adyacente">
+        <div class="card-cat">Corpus adyacente</div>
+        <div class="card-autora">Lindón, A. & Hiernaux, D.</div>
+        <div class="card-titulo">Los giros de la geografía humana</div>
+        <div class="card-desc">Giro espacial-feminista en la geografía latinoamericana. Incluye capítulo fundacional de Soto Villagrán.</div>
+        <div class="card-pais">México · Anthropos/UAM</div>
+      </div>
+      <div class="card politica">
+        <div class="card-cat">Política / Activismo</div>
+        <div class="card-autora">Sugranyes & Mathivet</div>
+        <div class="card-titulo">Ciudades para tod@s: por el derecho a la ciudad</div>
+        <div class="card-desc">Derecho a la ciudad con perspectiva feminista e interseccional. Límite: formato militante puede reducir rigor analítico.</div>
+        <div class="card-pais">Chile/Internacional · HIC</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2014 -->
+  <div class="year-col">
+    <div class="year-tag">2014</div>
+    <div class="cards-stack">
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Ciocoletto, A. (Punt 6)</div>
+        <div class="card-titulo">Espacios para la vida cotidiana: auditoría urbana con perspectiva de género</div>
+        <div class="card-desc">Instrumentaliza la metodología feminista. Límite: origen ibérico, traslado sin adaptación a AL.</div>
+        <div class="card-pais">España/AL · Comanegra</div>
+      </div>
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Di Virgilio & Guevara</div>
+        <div class="card-titulo">Gentrificación liderada por el Estado y desplazamiento en Buenos Aires</div>
+        <div class="card-desc">Introduce género en análisis de gentrificación. Límite: el género como variable secundaria.</div>
+        <div class="card-pais">Argentina · EURE 40/121</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2015 -->
+  <div class="year-col">
+    <div class="year-tag">2015</div>
+    <div class="cards-stack">
+      <div class="card politica">
+        <div class="card-cat">Política / Institucional</div>
+        <div class="card-autora">Morales Garza, M.</div>
+        <div class="card-titulo">Género y planeación urbana en México: desafíos institucionales</div>
+        <div class="card-desc">Diagnóstico de brechas normativas entre discurso y práctica. Límite: no propone salida estructural.</div>
+        <div class="card-pais">México · Est. Dem. y Urb. 30/2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2016 -->
+  <div class="year-col">
+    <div class="year-tag">2016</div>
+    <div class="cards-stack">
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Ortiz Escalante, S.</div>
+        <div class="card-titulo">Urban planning and gender: feminist approaches in Spain and Latin America</div>
+        <div class="card-desc">Sistematiza metodologías feministas en urbanismo hispanoamericano. Límite: publicado en inglés.</div>
+        <div class="card-pais">España/AL · Gender, Place & Culture 23/6</div>
+      </div>
+      <div class="card adyacente">
+        <div class="card-cat">Corpus adyacente</div>
+        <div class="card-autora">Segato, Rita Laura</div>
+        <div class="card-titulo">La guerra contra las mujeres</div>
+        <div class="card-desc">Establece cuerpo-territorio como categoría analítica. No es urbanismo per se — marco teórico fundante.</div>
+        <div class="card-pais">Brasil/Argentina · Traficantes de Sueños</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2017 -->
+  <div class="year-col">
+    <div class="year-tag">2017</div>
+    <div class="cards-stack">
+      <div class="card politica">
+        <div class="card-cat">Política / Cuidados</div>
+        <div class="card-autora">Rico, M.N. & Segovia, O.</div>
+        <div class="card-titulo">¿Quién cuida en la ciudad? Políticas urbanas de igualdad</div>
+        <div class="card-desc">Traslada economía del cuidado a políticas urbanas. Límite: producido desde organismo multilateral.</div>
+        <div class="card-pais">Chile/Regional · CEPAL/ONU Mujeres</div>
+      </div>
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Soto Villagrán, P.</div>
+        <div class="card-titulo">Movilidad urbana y género: mujeres en el Metro de CDMX</div>
+        <div class="card-desc">Diseño mixto robusto. Referente directo para transporte y género en megalópolis latinoamericanas.</div>
+        <div class="card-pais">México · Andamios 13/32</div>
+      </div>
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Czytajlo, N.</div>
+        <div class="card-titulo">Desigualdades socio-territoriales y de género en espacios metropolitanos</div>
+        <div class="card-desc">Aporta el NOA argentino al campo. Nota: cuatro obras de esta autora en el corpus indican concentración de red.</div>
+        <div class="card-pais">Argentina · Bitácora 27/3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2018 -->
+  <div class="year-col">
+    <div class="year-tag">2018</div>
+    <div class="cards-stack">
+      <div class="card teoria">
+        <div class="card-cat">Marco teórico</div>
+        <div class="card-autora">Soto Villagrán, P.</div>
+        <div class="card-titulo">Geografías de género de la ciudad: formas plurales de habitar en AL</div>
+        <div class="card-desc">Revisión sistemática más completa del campo en AL. Límite: replica la asimetría geográfica que diagnostica.</div>
+        <div class="card-pais">México · Perspectiva Geográfica 23/2</div>
+      </div>
+      <div class="card fundacion">
+        <div class="card-cat">Obra fundacional</div>
+        <div class="card-autora">Vergara Constela, C.</div>
+        <div class="card-titulo">Geografía feminista y espacio urbano en ciudades medias de Chile</div>
+        <div class="card-desc">Visibiliza ciudades medias. Cuidados y construcción social del espacio. Límite: condiciones chilenas no extrapolables.</div>
+        <div class="card-pais">Chile · EURE 44/132</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2019 -->
+  <div class="year-col">
+    <div class="year-tag">2019</div>
+    <div class="cards-stack">
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Colectivo Punt 6</div>
+        <div class="card-titulo">Urbanismo feminista: por una transformación radical de los espacios de vida</div>
+        <div class="card-desc">Marco operativo muy influyente en AL. Metodologías cotidianas e interseccionales. Límite: origen ibérico.</div>
+        <div class="card-pais">España/AL · Virus Editorial</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2020 -->
+  <div class="year-col">
+    <div class="year-tag">2020</div>
+    <div class="cards-stack">
+      <div class="card teoria">
+        <div class="card-cat">Marco teórico</div>
+        <div class="card-autora">Quiroga Díaz, N.</div>
+        <div class="card-titulo">Economía feminista y territorio: aportes desde los cuidados</div>
+        <div class="card-desc">Puente entre economía feminista y análisis territorial. Límite: más marco que evidencia empírica.</div>
+        <div class="card-pais">Colombia/Argentina · Íconos-FLACSO 66</div>
+      </div>
+      <div class="card politica">
+        <div class="card-cat">Política / BID</div>
+        <div class="card-autora">Listerri et al. (BID)</div>
+        <div class="card-titulo">Movilidad urbana con perspectiva de género en América Latina</div>
+        <div class="card-desc">Datos comparados regionales. Límite: subordina el análisis feminista a eficiencia institucional del transporte.</div>
+        <div class="card-pais">AL Regional · BID</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2022 -->
+  <div class="year-col">
+    <div class="year-tag">2022</div>
+    <div class="cards-stack">
+      <div class="card teoria">
+        <div class="card-cat">Marco teórico</div>
+        <div class="card-autora">Cruz Salazar & Ruiz Trejo</div>
+        <div class="card-titulo">Cuerpos, territorios y feminismos en México y Centroamérica</div>
+        <div class="card-desc">Amplía el corpus hacia CA. Límite: coherencia teórica desigual entre capítulos.</div>
+        <div class="card-pais">México/CA · CIESAS</div>
+      </div>
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Czytajlo & González Alvo</div>
+        <div class="card-titulo">Movilidad y género en vulnerabilidad: el SMT en pandemia</div>
+        <div class="card-desc">Introduce 'movilidad del cuidado'. Límite: área metropolitana media con condiciones muy específicas.</div>
+        <div class="card-pais">Argentina · Íconos-FLACSO 73</div>
+      </div>
+      <div class="card politica">
+        <div class="card-cat">Política / Dossier</div>
+        <div class="card-autora">Sarmiento, Moisset & Czytajlo</div>
+        <div class="card-titulo">Dossier: Urbanismo, arquitecturas y diseños feministas</div>
+        <div class="card-desc">Consolida institucionalmente el campo en AL. Límite: coordinado por autoras del corpus — posible sesgo de red.</div>
+        <div class="card-pais">Argentina/Ecuador · Íconos-FLACSO 73</div>
+      </div>
+      <div class="card politica">
+        <div class="card-cat">Política / Caso empírico</div>
+        <div class="card-autora">Dalmazzo & Rainero</div>
+        <div class="card-titulo">La voz de las mujeres en el POT de Bogotá (Reverdece 2022–2035)</div>
+        <div class="card-desc">1er POT en AL con enfoque de género como principio rector. Límite: publicado en divulgación especializada, no indexada.</div>
+        <div class="card-pais">Colombia/Argentina · Crítica Urbana 23</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2023 -->
+  <div class="year-col">
+    <div class="year-tag">2023</div>
+    <div class="cards-stack">
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Czytajlo & Llomparte</div>
+        <div class="card-titulo">Género y paisaje: cartografías sociales en Tucumán</div>
+        <div class="card-desc">Articula epistemología feminista decolonial con cartografías participativas. Cuarta obra de la misma red académica.</div>
+        <div class="card-pais">Argentina · Revista INVI 38</div>
+      </div>
+      <div class="card metodologia">
+        <div class="card-cat">Metodológico</div>
+        <div class="card-autora">Roitman et al.</div>
+        <div class="card-titulo">Urbanismo feminista en hábitat popular en AL</div>
+        <div class="card-desc">Primer análisis comparativo sistemático con 6 categorías. Casos ARG y Chile. Límite: muestra acotada a dos países.</div>
+        <div class="card-pais">Argentina/Chile · Astrágalo 33-34</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /years-grid -->
+</div><!-- /timeline-wrapper -->
+
+<div class="footer">
+  <p><strong>26 obras sistematizadas</strong> · Corpus central (23) + Adyacente (3) · Período 2004–2024</p>
+  <p>Universidad Nacional Rosario Castellanos · <strong>Dra. Jessica Reyes Sánchez</strong></p>
+</div>
+
+</body>
+</html>
